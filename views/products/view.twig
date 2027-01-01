@@ -1,8 +1,19 @@
 {% extends "layout/main.twig" %}
-{% block title %} main {% endblock %}
+{% block title %}{{ product.name|e }} | Lalo Store{% endblock %}
 {% block head %}
+    {% set first = product.images|first %}
+    {% set hero = first.url|default(first.path is defined ? storage_url ~ first.path : '') %}
+    {% if hero %}<link rel="preload" as="image" fetchpriority="high" href="{{ hero|e('html_attr') }}">{% endif %}
+    <style>
+      .product-detail .ll-photo{width:100%;max-width:520px;margin-inline:auto}
+      .product-detail .ll-photo #product-hero-image{min-height:0;height:auto}
+      .product-detail .product-title,.product-detail .product-price-row{font-family:system-ui,Tahoma,Arial,sans-serif;color:#351e3b}
+      @media(max-width:767px){.product-detail .ll-photo{max-width:min(88vw,360px)}.product-detail .product-title{font-size:1.3rem;line-height:1.5}}
+    </style>
+    {% if product.type == 'booking' %}
     <link rel="stylesheet" href="https://twsaa.com/themes/mbotiq/assets/css/default-booking.css">
     <link rel="stylesheet" href="https://twsaa.com/themes/default/assets/css/calendar.css">
+    {% endif %}
 {% endblock %}
 {% block main_content %}
 
@@ -480,8 +491,8 @@
                         FilePond.registerPlugin(FilePondPluginImagePreview);
                         var inputElement1 = document.querySelector('input[id="option-filepond-image"]');
                         var inputElement2 = document.querySelector('input[id="option-filepond-file"]');
-                        var pond1 = FilePond.create(inputElement1);
-                        var pond2 = FilePond.create(inputElement2);
+                        if(inputElement1) FilePond.create(inputElement1);
+                        if(inputElement2) FilePond.create(inputElement2);
                             
                     
                         FilePond.setOptions({
